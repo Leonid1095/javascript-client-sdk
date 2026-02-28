@@ -442,7 +442,7 @@ export class Client extends AsyncEventEmitter<Events> {
     body.append("file", file);
 
     const [key, value] = this.authenticationHeader;
-    const data: { id: string } = await fetch(
+    const res = await fetch(
       `${uploadUrl ?? this.configuration?.features.autumn.url}/${tag}`,
       {
         method: "POST",
@@ -451,7 +451,18 @@ export class Client extends AsyncEventEmitter<Events> {
           [key]: value,
         },
       },
-    ).then((res) => res.json());
+    );
+
+    if (!res.ok) {
+      throw new Error(`Upload failed: ${res.status} ${res.statusText}`);
+    }
+
+    let data: { id: string };
+    try {
+      data = await res.json();
+    } catch (e) {
+      throw new Error(`Failed to parse upload response: ${e}`);
+    }
 
     return data.id;
   }
