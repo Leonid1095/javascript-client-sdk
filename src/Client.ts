@@ -237,6 +237,9 @@ export class Client extends AsyncEventEmitter<Events> {
 
     this.api = new API({
       baseURL: this.options.baseURL,
+      headers: {
+        "Content-Type": "application/json",
+      },
     });
 
     const [ready, setReady] = createSignal(false);
@@ -339,6 +342,9 @@ export class Client extends AsyncEventEmitter<Events> {
       baseURL: this.options.baseURL,
       authentication: {
         revolt: this.#session,
+      },
+      headers: {
+        "Content-Type": "application/json",
       },
     });
   }

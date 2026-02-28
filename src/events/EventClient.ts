@@ -115,8 +115,8 @@ export class EventClient<
 
     this.options = {
       heartbeatInterval: 30,
-      pongTimeout: 10,
-      connectTimeout: 10,
+      pongTimeout: 20,
+      connectTimeout: 15,
       debug: false,
       ...options,
     };
