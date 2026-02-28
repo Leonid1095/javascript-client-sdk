@@ -58,7 +58,7 @@ describe("EventClient", () => {
       // Ищем паттерн setTimeout с connectTimeoutReference
       // Он должен использовать connectTimeout, а не pongTimeout
       const connectTimeoutBlock = source.match(
-        /connectTimeoutReference\s*=\s*setTimeout\([^)]*\)\s*=>\s*\{[^}]*\}\s*,\s*this\.options\.(\w+)/s,
+        /connectTimeoutReference\s*=\s*setTimeout\([\s\S]*?this\.options\.(\w+)\s*\*\s*1e3/,
       );
 
       expect(connectTimeoutBlock).not.toBeNull();

@@ -153,7 +153,7 @@ export class EventClient<
 
     this.#connectTimeoutReference = setTimeout(
       () => this.disconnect(),
-      this.options.pongTimeout * 1e3,
+      this.options.connectTimeout * 1e3,
     ) as never;
 
     const url = new URL(uri);
@@ -193,7 +193,7 @@ export class EventClient<
     };
 
     this.#socket.onmessage = (event) => {
-      clearInterval(this.#connectTimeoutReference);
+      clearTimeout(this.#connectTimeoutReference);
 
       if (this.#transportFormat === "json") {
         if (typeof event.data === "string") {
@@ -218,8 +218,8 @@ export class EventClient<
   disconnect(): void {
     if (!this.#socket) return;
     clearInterval(this.#heartbeatIntervalReference);
-    clearInterval(this.#connectTimeoutReference);
-    clearInterval(this.#pongTimeoutReference);
+    clearTimeout(this.#connectTimeoutReference);
+    clearTimeout(this.#pongTimeoutReference);
     const socket = this.#socket;
     this.#socket = undefined;
     socket.close();
@@ -231,7 +231,7 @@ export class EventClient<
    */
   send(event: EventProtocol<T>["client"]): void {
     if (this.options.debug) console.debug("[C->S]", event);
-    if (!this.#socket) throw "Socket closed, trying to send.";
+    if (!this.#socket) throw new Error("Socket closed, trying to send.");
     this.#socket.send(JSONStringify(event));
   }
 
@@ -271,18 +271,18 @@ export class EventClient<
           this.emit("event", event);
           this.setState(ConnectionState.Connected);
         } else {
-          throw `Unreachable code. Received ${event.type} in Connecting state.`;
+          throw new Error(`Unreachable code. Received ${event.type} in Connecting state.`);
         }
         break;
       case ConnectionState.Connected:
         if (event.type === "Authenticated" || event.type === "Ready") {
-          throw `Unreachable code. Received ${event.type} in Connected state.`;
+          throw new Error(`Unreachable code. Received ${event.type} in Connected state.`);
         } else {
           this.emit("event", event);
         }
         break;
       default:
-        throw `Unreachable code. Received ${event.type} in state ${this.state()}.`;
+        throw new Error(`Unreachable code. Received ${event.type} in state ${this.state()}.`);
     }
   }
 
