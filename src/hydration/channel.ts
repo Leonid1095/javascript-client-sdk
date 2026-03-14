@@ -33,6 +33,13 @@ export type HydratedChannel = {
   lastMessageId?: string;
 
   voice?: { maxUsers?: number };
+
+  forum?: {
+    defaultSort?: string;
+    tags?: { id: string; name: string; color?: string }[];
+  };
+  parent?: string;
+  tags?: string[];
 };
 
 export const channelHydration: Hydrate<Merge<APIChannel>, HydratedChannel> = {
@@ -80,6 +87,12 @@ export const channelHydration: Hydrate<Merge<APIChannel>, HydratedChannel> = {
       !!channel.voice || channel.channel_type === 'DirectMessage' || channel.channel_type === 'Group' ? ({
         maxUsers: channel.voice?.max_users || undefined,
       }) : undefined,
+    forum: (channel: any) => channel.forum ? ({
+      defaultSort: channel.forum.default_sort,
+      tags: channel.forum.tags,
+    }) : undefined,
+    parent: (channel: any) => channel.parent,
+    tags: (channel: any) => channel.tags,
   },
   initialHydration: () => ({
     typingIds: new ReactiveSet(),

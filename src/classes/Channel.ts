@@ -337,6 +337,41 @@ export class Channel {
   }
 
   /**
+   * Whether this is a forum channel
+   */
+  get isForum(): boolean {
+    return typeof this.#collection.getUnderlyingObject(this.id).forum === "object";
+  }
+
+  /**
+   * Forum information (if this is a forum channel)
+   */
+  get forum() {
+    return this.#collection.getUnderlyingObject(this.id).forum;
+  }
+
+  /**
+   * Parent channel ID (for forum threads)
+   */
+  get parentId(): string | undefined {
+    return this.#collection.getUnderlyingObject(this.id).parent;
+  }
+
+  /**
+   * Whether this channel is a forum thread
+   */
+  get isThread(): boolean {
+    return !!this.#collection.getUnderlyingObject(this.id).parent;
+  }
+
+  /**
+   * Applied tags (for forum threads)
+   */
+  get channelTags(): string[] | undefined {
+    return this.#collection.getUnderlyingObject(this.id).tags;
+  }
+
+  /**
    * URL to the channel icon
    */
   get iconURL(): string | undefined {
