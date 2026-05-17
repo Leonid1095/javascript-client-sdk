@@ -10,6 +10,29 @@ import { File } from "../classes/File.js";
 
 import type { Hydrate } from "./index.js";
 
+/**
+ * Type of user activity (rich-presence).
+ */
+export type ActivityKind =
+  | "Playing"
+  | "Streaming"
+  | "Listening"
+  | "Watching"
+  | "Competing";
+
+/**
+ * Rich activity payload — what the user is currently doing.
+ * Not yet in stoat-api openapi schema; sent through the existing /users/@me PATCH.
+ */
+export type Activity = {
+  kind: ActivityKind;
+  name: string;
+  details?: string | null;
+  state?: string | null;
+  started_at?: number | null;
+  url?: string | null;
+};
+
 export type HydratedUser = {
   id: string;
   username: string;
@@ -26,6 +49,7 @@ export type HydratedUser = {
 
   avatar?: File;
   status?: UserStatus;
+  activity?: Activity;
   bot?: BotInformation;
 };
 
@@ -50,6 +74,7 @@ export const userHydration: Hydrate<APIUser, HydratedUser> = {
 
     avatar: (user, ctx) => new File(ctx as Client, user.avatar!),
     status: (user) => user.status!,
+    activity: (user) => (user as unknown as { activity?: Activity }).activity!,
     bot: (user) => user.bot!,
   },
   initialHydration: () => ({

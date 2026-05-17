@@ -2,6 +2,7 @@ import type { User as APIUser, DataEditUser, Presence } from "stoat-api";
 import { decodeTime } from "ulid";
 
 import type { UserCollection } from "../collections/UserCollection.js";
+import type { Activity } from "../hydration/user.js";
 import { U32_MAX, UserPermission } from "../permissions/definitions.js";
 
 import type { Channel } from "./Channel.js";
@@ -95,6 +96,14 @@ export class User {
     if (!this.online)
       return { text: undefined, presence: "Invisible" as const };
     return this.#collection.getUnderlyingObject(this.id).status;
+  }
+
+  /**
+   * Current rich activity (game/stream/music). Undefined when offline.
+   */
+  get activity(): Activity | undefined {
+    if (!this.online) return undefined;
+    return this.#collection.getUnderlyingObject(this.id).activity;
   }
 
   /**
@@ -224,13 +233,27 @@ export class User {
    * Edit the user
    * @param data Changes
    */
-  async edit(data: DataEditUser): Promise<void> {
+  async edit(
+    data: DataEditUser & { activity?: Activity | null },
+  ): Promise<void> {
     await this.#collection.client.api.patch(
       `/users/${
         this.id === this.#collection.client.user?.id ? "@me" : this.id
       }`,
-      data,
+      data as DataEditUser,
     );
+  }
+
+  /**
+   * Set or clear the current rich activity (Playing / Streaming / ...).
+   * Pass null to clear.
+   */
+  async setActivity(activity: Activity | null): Promise<void> {
+    if (activity === null) {
+      await this.edit({ remove: ["Activity" as never] });
+    } else {
+      await this.edit({ activity });
+    }
   }
 
   /**
