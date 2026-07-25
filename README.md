@@ -1,8 +1,6 @@
-# stoat.js
+# PLG Voice API SDK
 
-![stoat.js](https://img.shields.io/npm/v/stoat.js) ![stoat-api](https://img.shields.io/npm/v/stoat-api?label=Stoat%20API)
-
-**stoat.js** is a JavaScript library for interacting with the Stoat API
+JavaScript/TypeScript library for interacting with the PLG Voice API.
 
 ## Requirements
 
@@ -46,12 +44,12 @@ function MyApp() {
 }
 ```
 
-## Stoat API Types
+## API Types
 
 > [!WARNING]
 > It is advised you do not use this unless necessary. If you find somewhere that isn't covered by the library, please open an issue as this library aims to transform all objects.
 
-All `stoat-api` types are re-exported from this library under `API`.
+All API types are re-exported from this library under `API`.
 
 ```typescript
 import { API } from "stoat.js";
