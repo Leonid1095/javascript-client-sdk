@@ -70,9 +70,10 @@ export class ChannelWebhook {
   }
 
   /**
-   * Secret token for sending messages to this webhook
+   * Secret token for sending messages to this webhook.
+   * Undefined when this object was loaded from an endpoint that omits it.
    */
-  get token(): string {
+  get token(): string | undefined {
     return this.#collection.getUnderlyingObject(this.id).token;
   }
 
@@ -80,8 +81,11 @@ export class ChannelWebhook {
    * Edit this webhook
    */
   async edit(data: DataEditWebhook): Promise<void> {
+    const token = this.token;
     const webhook = await this.#collection.client.api.patch(
-      `/webhooks/${this.id as ""}/${this.token as ""}`,
+      token
+        ? `/webhooks/${this.id as ""}/${token as ""}`
+        : `/webhooks/${this.id as ""}`,
       data,
     );
 
@@ -95,8 +99,11 @@ export class ChannelWebhook {
    * Delete this webhook
    */
   async delete(): Promise<void> {
+    const token = this.token;
     await this.#collection.client.api.delete(
-      `/webhooks/${this.id}/${this.token}`,
+      token
+        ? `/webhooks/${this.id as ""}/${token as ""}`
+        : `/webhooks/${this.id as ""}`,
     );
 
     this.#collection.delete(this.id);

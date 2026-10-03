@@ -11,7 +11,12 @@ export type HydratedChannelWebhook = {
   name: string;
   avatar?: File;
   channelId: string;
-  token: string;
+  /**
+   * Absent when the API returned the webhook without its secret.
+   * Callers must use `/webhooks/:id` in that case — interpolating a missing
+   * token produces `/webhooks/:id/undefined` and a 404.
+   */
+  token?: string;
 };
 
 export const channelWebhookHydration: Hydrate<
@@ -31,7 +36,8 @@ export const channelWebhookHydration: Hydrate<
     avatar: (webhook, ctx) =>
       webhook.avatar ? new File(ctx as Client, webhook.avatar) : undefined,
     channelId: (webhook) => webhook.channel_id,
-    token: (webhook) => webhook.token!,
+    token: (webhook) =>
+      webhook.token && webhook.token !== "undefined" ? webhook.token : undefined,
   },
   initialHydration: () => ({}),
 };
